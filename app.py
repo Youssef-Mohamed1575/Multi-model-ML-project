@@ -155,9 +155,9 @@ st.markdown(
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-TEXT_ARTIFACTS_DIR = BASE_DIR / "text model" / "models"
-REG_MODEL_PATH = BASE_DIR / "regression model" / "models" / "regression_model.joblib"
-IMAGE_DIR = BASE_DIR / "Image model" / "part B"
+TEXT_ARTIFACTS_DIR = BASE_DIR / "Text model" / "models"
+REG_MODELS_DIR = BASE_DIR / "Regression model" / "models"
+IMAGE_DIR = BASE_DIR / "Image model"
 IMAGE_MODELS_DIR = IMAGE_DIR / "models"
 IMAGE_FEATURES_PATH = IMAGE_DIR / "outputs" / "features.npz"
 
@@ -357,13 +357,6 @@ def render_home() -> None:
         st.button("Text", use_container_width=True, on_click=set_view, args=("Text",))
     with col3:
         st.button("Numerical", use_container_width=True, on_click=set_view, args=("Numerical",))
-
-
-
-REG_MODELS_DIR = BASE_DIR / "regression model" / "models"
-
-
-REG_MODELS_DIR = BASE_DIR / "regression model" / "models"
 
 
 @st.cache_resource

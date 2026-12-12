@@ -9,7 +9,7 @@ Classes: buildings, forest, mountain, sea, street (glacier dropped, it looks too
    Dataset link: https://www.kaggle.com/datasets/puneet6060/intel-image-classification
 3. Run `01_data_preparation.ipynb` (about 1-2 minutes). It extracts the images to `data/`, cleans and splits them,
    extracts features and writes `outputs/` and `models/scaler.joblib`, `models/pca.joblib`.
-4. Run `02_models.ipynb` (about 1-2 minutes). It tunes and evaluates Logistic Regression and KNN and writes
+4. Run `02_models.ipynb` (about 10 minutes). It tunes and evaluates Logistic Regression and KNN and writes
    `models/logreg_pipeline.joblib` and `models/knn_pipeline.joblib`.
 5. Run `03_kmeans.ipynb` (K-Means, cluster-to-label mapping, Silhouette). Writes `models/kmeans_model.joblib`.
 6. Run `04_ensemble.ipynb` (bonus: Voting and Stacking of LR + KNN). Writes `models/ensemble_voting_pipeline.joblib`
