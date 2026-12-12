@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+archive.zip
+Image model/data/
+data/khaleej_deduped.csv

@@ -52,7 +52,7 @@ The brief: solve three machine learning problems end to end (regression on numer
 |---|---|---|---|---|---|
 | A | FIFA 21 raw data v2 | Included in `data/` | 18,979 rows, 77 columns (18,731 used) | Target: player market value in EUR | 14,984 / 5-fold CV / 3,747 |
 | B | Intel Image Classification | [Kaggle](https://www.kaggle.com/datasets/puneet6060/intel-image-classification) | 14,077 labelled images in the 5 chosen classes (14,026 after cleaning) | buildings 2,622, forest 2,734, mountain 3,017, sea 2,778, street 2,875 | 9,537 / 1,683 / 2,806 |
-| C | SANAD, Khaleej subset | Included in `data/Khaleej/` | 45,500 articles (45,485 after removing duplicates) | Culture, Finance, Medical, Politics, Religion, Sports, Tech (6,500 each) | 31,850 / 6,825 / 6,825 |
+| C | SANAD, Khaleej subset | Included in `data/Khaleej/` | 45,500 articles (45,485 after removing duplicates) | Culture, Finance, Medical, Politics, Religion, Sports, Tech (6,500 each) | 31,839 / 6,823 / 6,823 |
 
 **Feature sizes:**
 - **Part B:** images are 150×150 originally and are resized to 64×64. HOG + HSV colour histogram gives 1,812 features, and PCA (95% variance) reduces them to 512.
@@ -66,6 +66,7 @@ The brief: solve three machine learning problems end to end (regression on numer
 Multi-model-ML-project/
 ├── app.py                                  # Part D: Streamlit GUI
 ├── README.md
+├── requirements.txt
 ├── data/
 │   ├── fifa21 raw data v2.csv              # Part A dataset
 │   ├── Khaleej/                            # Part C dataset: 7 folders x 6,500 .txt articles
@@ -83,6 +84,8 @@ Multi-model-ML-project/
 │   ├── features.py                         # shared image preprocessing (used by notebooks + GUI)
 │   ├── requirements.txt
 │   ├── README.md                           # Part B details
+│   ├── models/                             # saved scaler, PCA and image models
+│   ├── outputs/                            # split_*.csv and features.npz
 │   └── Example/                            # sample images to try in the GUI
 └── Text model/
     ├── Text Data Classification.ipynb      # Part C notebook
@@ -93,7 +96,7 @@ Multi-model-ML-project/
 
 ## Requirements
 
-- Python 3.10 or newer (the notebooks were run on Python 3.13)
+- Python 3.11 or newer (scikit-learn 1.9.1 needs 3.11+; the notebooks were run on Python 3.13)
 - The saved models were created with **scikit-learn 1.9.1**. Use the same version so the `.joblib` files load without errors or warnings.
 
 Create a virtual environment and install the packages:
@@ -106,7 +109,7 @@ python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
 
-pip install numpy pandas matplotlib seaborn pillow scikit-learn==1.9.1 scikit-image joblib jupyter streamlit
+pip install -r requirements.txt
 ```
 
 ---
@@ -134,17 +137,13 @@ Multi-model-ML-project/
 
 ## How to run
 
-Start Jupyter from the repository root:
-
-```bash
-jupyter notebook
-```
+Open the repository folder in VS Code (with the Python and Jupyter extensions) and pick the `.venv` kernel in each notebook, or start Jupyter from the repository root with `jupyter notebook`. All paths in the notebooks are relative to the notebook's own folder, so no path needs editing.
 
 ### Part A: Regression
 
 Open `Regression model/ML_Project_Regression (1).ipynb` and run all cells.
 
-> The notebook uses absolute Windows paths (`E:\ML project\...`) to load `fifa21 raw data v2.csv` and to save models. Change them to the paths on your machine before running. The trained models are already in `Regression model/models/`, so you only need to re-run this if you want to retrain.
+It reads `../data/fifa21 raw data v2.csv` and saves the models to `Regression model/models/` (about 1 minute). The trained models are already there, so you only need to re-run it to retrain.
 
 ### Part B: Images
 
@@ -157,13 +156,13 @@ Run the notebooks in `Image model/` **in this order**, because each one uses the
 | 3 | `03_kmeans.ipynb` | `models/kmeans_model.joblib` |
 | 4 | `04_ensemble.ipynb` | `models/ensemble_voting_pipeline.joblib`, `models/ensemble_stacking_pipeline.joblib` |
 
-Notebooks 01 and 02 take about 1 to 2 minutes each. The image models are not stored in the repository, so you must run these notebooks before the image tab of the GUI will work. See [`Image model/README.md`](Image%20model/README.md) for more detail.
+Notebook 01 takes a few minutes and 02 about 10 minutes (the KNN grid search). The trained image models, `outputs/features.npz` and the split files are already included, so the GUI works without re-running; you need `archive.zip` only to re-run notebook 01. See [`Image model/README.md`](Image%20model/README.md) for more detail.
 
 ### Part C: Text
 
 Open `Text model/Text Data Classification.ipynb` and run all cells.
 
-> Like Part A, this notebook uses absolute paths (`E:\ML project\data\Khaleej`). Point them to `data/Khaleej` in your copy of the repository. The trained models are already in `Text model/models/`.
+It reads `../data/Khaleej`, writes `data/khaleej_deduped.csv` and saves the models to `Text model/models/`. It is the slowest notebook (about 15 to 25 minutes). The trained models are already there.
 
 ---
 
@@ -183,7 +182,7 @@ Streamlit opens the app in your browser (by default at <http://localhost:8501>).
 
 Each view also has a **Model Analytics** button that shows the test results and confusion matrices or plots for that part.
 
-> Note: the image tab loads `Image model/models/` and `Image model/outputs/features.npz`, so run the Part B notebooks first.
+> Note: the image tab loads `Image model/models/` and `Image model/outputs/features.npz`. Both are included; re-running the Part B notebooks recreates them.
 
 ---
 
@@ -204,14 +203,15 @@ All numbers below come from the outputs saved in the notebooks.
 | KNN, k = 15 (raw target) | 915,478 | 3,626,543 | 0.782 |
 | KNN, k = 15 (log target) | 1,019,645 | 4,186,712 | 0.709 |
 
-Test set results for Linear Regression:
+Test set results:
 
 | Model | Test MAE (€) | Test RMSE (€) | Test R² |
 |---|---|---|---|
 | Linear Regression | 2,499,862 | 5,083,430 | 0.523 |
 | **Linear Regression (log target)** | **582,802** | **1,894,390** | **0.934** |
+| KNN, k = 3 (raw target) | 1,000,661 | 3,796,033 | 0.734 |
 
-Predicting `log(Value)` instead of the raw value made Linear Regression much better and removed negative predictions. For KNN the best k was 3 on the raw target. The final model is **Linear Regression with a log-transformed target**.
+Predicting `log(Value)` instead of the raw value made Linear Regression much better and removed negative predictions. For KNN the best k was 3 on the raw target. The final model is **Linear Regression with a log-transformed target**, which beats KNN on every test metric.
 
 ### Part B: Image classification (Intel, 5 classes)
 
@@ -231,14 +231,14 @@ K-Means silhouette score on the test set is 0.029. Two clusters both map to fore
 
 ### Part C: Arabic news classification (SANAD, Khaleej)
 
-45,500 articles, 15 exact duplicates removed (45,485 left). Stratified 70 / 15 / 15 split: 31,850 train, 6,825 validation, 6,825 test. Text cleaning (HTML, diacritics, letter normalisation, digits, punctuation, stopwords), then TF-IDF with unigrams and bigrams (20,000 features). `C` was tuned on the validation set using macro F1.
+45,500 articles, 15 exact duplicates removed (45,485 left). Stratified 70 / 15 / 15 split: 31,839 train, 6,823 validation, 6,823 test. Text cleaning (HTML, diacritics, letter normalisation, digits, punctuation, stopwords), then TF-IDF with unigrams and bigrams (20,000 features). `C` was tuned on the validation set using macro F1.
 
 | Model | Best C | Validation macro F1 | Test accuracy | Test macro F1 |
 |---|---|---|---|---|
-| Logistic Regression | 9.0 | 0.9792 | 0.9804 | 0.9804 |
-| **LinearSVC** | 1.0 | 0.9793 | **0.9830** | **0.9830** |
+| Logistic Regression | 10.0 | 0.9801 | 0.9804 | 0.9804 |
+| **LinearSVC** | 0.5 | 0.9805 | **0.9820** | **0.9820** |
 
-Sports is the easiest category (F1 0.995 with LinearSVC). Most errors are between Religion and Culture, and between Finance and Tech.
+Sports is the easiest category (F1 0.997 with LinearSVC). Most errors are between Religion and Culture, between Finance and Tech, and Tech articles predicted as Medical.
 
 ---
 
@@ -247,5 +247,5 @@ Sports is the easiest category (F1 0.995 with LinearSVC). Most errors are betwee
 | Part | Folder | Files |
 |---|---|---|
 | A | `Regression model/models/` | `lin_reg_log.joblib`, `knn_k3.joblib`, `reg_feature_cols.joblib`, `reg_analytics.joblib`, `reg_test_comparison.png` |
-| B | `Image model/models/` (created by the notebooks) | `scaler.joblib`, `pca.joblib`, `logreg_pipeline.joblib`, `knn_pipeline.joblib`, `kmeans_model.joblib`, `ensemble_voting_pipeline.joblib`, `ensemble_stacking_pipeline.joblib` |
+| B | `Image model/models/` (included, recreated by the notebooks) | `scaler.joblib`, `pca.joblib`, `logreg_pipeline.joblib`, `knn_pipeline.joblib`, `kmeans_model.joblib`, `ensemble_voting_pipeline.joblib`, `ensemble_stacking_pipeline.joblib` |
 | C | `Text model/models/` | `tfidf_vectorizer.joblib`, `logreg_model.joblib`, `linear_svc_model.joblib`, `text_analytics.joblib`, `text_confusion_matrices.png` |
