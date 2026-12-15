@@ -1,13 +1,4 @@
 """
-features.py - shared image preprocessing + feature extraction for Part B.
-
-Why a separate file?
-    The SAME steps must be applied to every image: in the data notebook,
-    in the models notebook, in the K-Means notebook and in the GUI (Part D).
-    If each place had its own copy, a small change (e.g. image size) in one
-    place would silently break the others. So we write it once here and
-    `import` it everywhere.
-
 Pipeline for one image:
     file -> RGB -> resize to IMG_SIZE x IMG_SIZE -> pixels scaled to [0, 1]
          -> HOG features (shape / edges)  +  HSV colour histogram (colour)
@@ -29,12 +20,7 @@ HIST_BINS = 16
 
 
 def load_image(source, size=IMG_SIZE):
-    """
-    Open an image and return it as a float array of shape (size, size, 3)
-    with values between 0 and 1.
 
-    `source` can be a file path OR a file-like object (e.g. an upload in the GUI).
-    """
     img = Image.open(source)                
     img = img.convert("RGB")                
     img = img.resize((size, size), Image.BILINEAR)  

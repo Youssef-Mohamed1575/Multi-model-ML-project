@@ -161,8 +161,7 @@ IMAGE_DIR = BASE_DIR / "Image model"
 IMAGE_MODELS_DIR = IMAGE_DIR / "models"
 IMAGE_FEATURES_PATH = IMAGE_DIR / "outputs" / "features.npz"
 
-# features.py lives next to the image models: the app needs it to preprocess uploads,
-# and joblib needs it to load the KNN / ensemble pipelines.
+
 sys.path.insert(0, str(IMAGE_DIR))
 
 IMAGE_MODEL_FILES = {
@@ -249,7 +248,6 @@ def render_text_view() -> None:
     if "show_text_analytics" not in st.session_state:
         st.session_state.show_text_analytics = False
 
-    # Always visible button outside any conditional block
     if st.button("Model Analytics"):
         st.session_state.show_text_analytics = not st.session_state.show_text_analytics
 
@@ -315,10 +313,10 @@ def render_text_view() -> None:
             m4.metric("Best LinearSVC C", str(info.get("best_svm_c", "-")))
 
             st.markdown("**Held-Out Test Summary**")
-            st.dataframe(analytics["test_summary"], use_container_width=True)
+            st.dataframe(analytics["test_summary"], use_container_width=True, hide_index=True)
 
             st.markdown("**Validation `C` Tuning Results**")
-            st.dataframe(analytics["val_tuning"], use_container_width=True)
+            st.dataframe(analytics["val_tuning"], use_container_width=True, hide_index=True)
 
             selected_rep_model = st.selectbox(
                 "Classification Report Model",
@@ -459,7 +457,7 @@ def render_numerical_view() -> None:
                 pred_eur = float(np.clip(knn_model.predict(input_df)[0], 0.0, None))
 
             st.success(f"Predicted Value: **€{pred_eur:,.2f}**")
-    # Always visible button row outside any conditional block
+
     if st.button("Model Analytics"):
         st.session_state.show_reg_analytics = not st.session_state.show_reg_analytics
 
@@ -475,10 +473,10 @@ def render_numerical_view() -> None:
         else:
             if "final_cv_summary" in analytics:
                 st.markdown("**Final Cross-Validation Summary**")
-                st.dataframe(analytics["final_cv_summary"], use_container_width=True)
+                st.dataframe(analytics["final_cv_summary"], use_container_width=True, hide_index=True)
             if "results" in analytics:
                 st.markdown("**Test Set Results**")
-                st.dataframe(analytics["results"], use_container_width=True)
+                st.dataframe(analytics["results"], use_container_width=True , hide_index=True)
 
         if plot_path is not None:
             st.image(str(plot_path), use_container_width=True)
@@ -492,7 +490,7 @@ def load_regression_analytics(models_dir: Path):
 
 @st.cache_resource
 def load_image_bundle(models_dir: Path):
-    import features  # noqa: F401  (must be importable before unpickling)
+    import features
 
     models = {
         name: joblib.load(models_dir / filename)
@@ -502,7 +500,7 @@ def load_image_bundle(models_dir: Path):
     scaler_path = models_dir / "scaler.joblib"
     pca_path = models_dir / "pca.joblib"
 
-    # K-Means was saved without the scaler and PCA, so it needs them separately.
+
     scaler = joblib.load(scaler_path) if scaler_path.exists() else None
     pca = joblib.load(pca_path) if pca_path.exists() else None
     if scaler is None or pca is None:
@@ -512,7 +510,7 @@ def load_image_bundle(models_dir: Path):
 
 
 def predict_kmeans(saved: dict, X_pca: np.ndarray) -> np.ndarray:
-    """Assign clusters to PCA features, then map each cluster to its class name."""
+
     X = X_pca[:, : saved["n_components"]].astype(np.float64)
     clusters = saved["kmeans"].predict(X)
     return np.array([saved["cluster_to_label"][c] for c in clusters])
@@ -520,7 +518,7 @@ def predict_kmeans(saved: dict, X_pca: np.ndarray) -> np.ndarray:
 
 @st.cache_data
 def load_image_analytics(features_path: Path, models_dir: Path):
-    """Evaluate every saved image model on the test set stored by notebook 01."""
+
     if not features_path.exists():
         return None
 
@@ -533,7 +531,6 @@ def load_image_analytics(features_path: Path, models_dir: Path):
         if name == "K-Means":
             y_pred = predict_kmeans(model, X_test)
         else:
-            # features.npz is already scaled and PCA-reduced: skip those two steps
             y_pred = model[2:].predict(X_test)
 
         report = classification_report(

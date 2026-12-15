@@ -4,3 +4,4 @@ __pycache__/
 archive.zip
 Image model/data/
 data/khaleej_deduped.csv
+.idea
